@@ -1,0 +1,24 @@
+﻿version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_DB: golden
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+
+  sales-api:
+    build:
+      context: .
+      dockerfile: Sales.API/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__golden: "Host=postgres;Port=5432;Database=golden;Username=postgres;Password=postgres"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
