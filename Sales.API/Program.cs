@@ -1,10 +1,30 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Sales.API.Extensions;
 using Sales.Application;
+using Sales.Application.Pricing;
 using Sales.Infrastructure;
 using Sales.Infrastructure.Persistence;
+using Sales.Infrastructure.Pricing;
+using Sales.Infrastructure.Pricing.Cache;
+using Sales.Infrastructure.Pricing.Options;
+using Sales.Infrastructure.Pricing.Clients;
+using Sales.Infrastructure.Pricing.Background;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.Configure<GoldPriceOptions>(
+    builder.Configuration.GetSection("GoldPrice"));
+
+builder.Services.AddSingleton<GoldPriceCache>();
+
+builder.Services.AddHttpClient<TruncgilGoldClient>();
+
+builder.Services.AddSingleton<IGoldPriceProvider, CachedGoldPriceProvider>();
+
+builder.Services.AddHostedService<GoldPriceBackgroundService>();
+
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -25,36 +45,9 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<SalesDbContext>();
-
-    const int maxRetries = 10;
-    var delay = TimeSpan.FromSeconds(3);
-
-    for (int attempt = 1; attempt <= maxRetries; attempt++)
-    {
-        try
-        {
-            db.Database.Migrate();
-            break; // success
-        }
-        catch (Npgsql.NpgsqlException ex) when (attempt < maxRetries)
-        {
-            Console.WriteLine(
-                $"Database not ready (attempt {attempt}/{maxRetries}). Retrying in {delay.TotalSeconds}s...");
-            Thread.Sleep(delay);
-        }
-    }
+    app.ApplyMigrations();
 }
 
-app.MapPost("/sales", async (
-    SellGoldCommand command,
-    SellGoldCommandHandler handler,
-    CancellationToken cancellationToken) =>
-{
-    var id = await handler.Handle(command, cancellationToken);
-    return Results.Created($"/sales/{id}", id);
-});
+app.MapControllers();
 
 app.Run();

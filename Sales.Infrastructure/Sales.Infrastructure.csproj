@@ -62,12 +62,14 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.1" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\BuildingBlock.Infrastructure\BuildingBlock.Infrastructure.csproj" />
     <ProjectReference Include="..\Sales.Domain\Sales.Domain.csproj" />
+	  <ProjectReference Include="..\Sales.Application\Sales.Application.csproj" />
   </ItemGroup>
 
 </Project>
