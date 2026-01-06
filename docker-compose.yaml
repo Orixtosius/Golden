@@ -15,10 +15,7 @@ services:
     build:
       context: .
       dockerfile: Sales.API/Dockerfile
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__golden: "Host=postgres;Port=5432;Database=golden;Username=postgres;Password=postgres"
-    ports:
-      - "8080:8080"
+    env_file:
+      .env
     depends_on:
       - postgres

@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace BuildingBlock.Infrastructure;
 
-namespace BuildingBlock.Infrastructure
+public interface IUnitOfWork
 {
-    public interface IUnitOfWork
-    {
-        public Task SaveChangesAsync(CancellationToken cancellationToken);
-    }
+    public Task SaveChangesAsync(CancellationToken cancellationToken);
 }

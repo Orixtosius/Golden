@@ -13,6 +13,8 @@ using Sales.Infrastructure.Pricing.Background;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Configuration.AddEnvironmentVariables();
+
 builder.Services.Configure<GoldPriceOptions>(
     builder.Configuration.GetSection("GoldPrice"));
 
@@ -35,7 +37,7 @@ builder.Services.AddSalesInfrastructure(builder.Configuration);
 builder.Services.AddDbContext<SalesDbContext>(options =>
 {
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("golden"),
+        builder.Configuration.GetConnectionString("GoldenDb"),
         npgsql => npgsql.EnableRetryOnFailure());
 });
 

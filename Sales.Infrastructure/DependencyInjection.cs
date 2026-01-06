@@ -13,8 +13,7 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddDbContext<SalesDbContext>(options => options.UseNpgsql(
-            configuration.GetConnectionString("golden")));
+        services.AddDbContext<SalesDbContext>(options => options.UseNpgsql(configuration.GetConnectionString("GoldenDb")));
 
         services.AddScoped<IGoldSaleRepository, GoldSaleRepository>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();

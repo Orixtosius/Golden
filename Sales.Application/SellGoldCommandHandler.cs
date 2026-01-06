@@ -3,42 +3,41 @@ using Sales.Application.Exceptions;
 using Sales.Application.Pricing;
 using Sales.Domain;
 
-namespace Sales.Application
+namespace Sales.Application;
+
+public class SellGoldCommandHandler
 {
-    public class SellGoldCommandHandler
+    private readonly IGoldSaleRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IGoldPriceProvider _priceProvider;
+
+    public SellGoldCommandHandler(IGoldSaleRepository repository, IUnitOfWork unitOfWork,
+        IGoldPriceProvider priceProvider)
     {
-        private readonly IGoldSaleRepository _repository;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IGoldPriceProvider _priceProvider;
+        _repository = repository;
+        _unitOfWork = unitOfWork;
+        _priceProvider = priceProvider;
+    }
 
-        public SellGoldCommandHandler(IGoldSaleRepository repository, IUnitOfWork unitOfWork,
-            IGoldPriceProvider priceProvider)
+    public async Task<Guid> Handle(SellGoldCommand command, CancellationToken cancellationToken)
+    {
+        GoldTRYPriceSnapshot snapshot;
+        try
         {
-            _repository = repository;
-            _unitOfWork = unitOfWork;
-            _priceProvider = priceProvider;
+            var providerResponse = _priceProvider.GetLatestTRYPrice();
+            snapshot = providerResponse.Result;
+        }
+        catch (GoldPriceUnavailableException)
+        {
+            throw;
         }
 
-        public async Task<Guid> Handle(SellGoldCommand command, CancellationToken cancellationToken)
-        {
-            GoldTRYPriceSnapshot snapshot;
-            try
-            {
-                var providerResponse = _priceProvider.GetLatestTRYPrice();
-                snapshot = providerResponse.Result;
-            }
-            catch (GoldPriceUnavailableException)
-            {
-                throw;
-            }
+        var sale = new GoldSale(command.BuyerName, command.Grams, snapshot.PricePerGram);
 
-            var sale = new GoldSale(command.BuyerName, command.Grams, snapshot.PricePerGram);
+        await _repository.AddAsync(sale, cancellationToken);
 
-            await _repository.AddAsync(sale, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            return sale.Id;
-        }
+        return sale.Id;
     }
 }

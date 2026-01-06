@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Sales.Domain;
 
-namespace Sales.Domain
+public sealed record GoldTRYPriceSnapshot(decimal GoldPrice, DateTimeOffset RetrievedAt, string Source)
 {
-    public sealed record GoldTRYPriceSnapshot(decimal GoldPrice, DateTimeOffset RetrievedAt, string Source)
-    {
-        public readonly Price PricePerGram = new (GoldPrice, "TRY");
-    }
-    
+    public readonly Price PricePerGram = new (GoldPrice, "TRY");
 }
+

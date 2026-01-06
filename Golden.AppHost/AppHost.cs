@@ -1,11 +1,27 @@
+using Microsoft.Extensions.Configuration;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-var postgres = builder.AddPostgres("postgres")
-    .WithDataVolume();
+var goldenDbConnectionString = builder.Configuration.GetConnectionString("GoldenDb");
 
-var goldenDb = postgres.AddDatabase("golden");
+if (string.IsNullOrWhiteSpace(goldenDbConnectionString))
+{
+    throw new InvalidOperationException("""
+        Required connection string 'GoldenDb' is missing.
 
-builder.AddProject<Projects.Sales_API>("sales-api")
-    .WithReference(goldenDb);
+        Provide it via:
+        - appsettings.Development.json (local, gitignored)
+        - Environment variable: ConnectionStrings__GoldenDb (prod / CI)
+        """);
+}
+
+var salesApi = builder
+    .AddProject<Projects.Sales_API>("sales-api")
+    .WithEnvironment(
+        "ConnectionStrings__GoldenDb",
+        goldenDbConnectionString)
+    .WithExternalHttpEndpoints();
+
+salesApi.WithReplicas(1);
 
 builder.Build().Run();
