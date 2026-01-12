@@ -1,26 +1,41 @@
 ﻿using Sales.Domain;
 
-namespace Sales.Infrastructure.Pricing.Cache
+namespace Sales.Infrastructure.Pricing.Cache;
+
+public sealed class GoldPriceCache
 {
-    public sealed class GoldPriceCache
+    private GoldTRYPriceSnapshot? _latestSelling;
+    private GoldTRYPriceSnapshot? _latestBuying;
+    private readonly object _lockSelling = new();
+    private readonly object _lockBuying = new();
+
+    public void UpdateSelling(GoldTRYPriceSnapshot snapshot)
     {
-        private GoldTRYPriceSnapshot? _latest;
-        private readonly object _lock = new();
-
-        public void Update(GoldTRYPriceSnapshot snapshot)
+        lock (_lockSelling)
         {
-            lock (_lock)
-            {
-                _latest = snapshot;
-            }
+            _latestSelling = snapshot;
         }
-
-        public GoldTRYPriceSnapshot? GetLatest()
+    }
+    public void UpdateBuying(GoldTRYPriceSnapshot snapshot)
+    {
+        lock (_lockBuying)
         {
-            lock (_lock)
-            {
-                return _latest;
-            }
+            _latestBuying = snapshot;
+        }
+    }
+
+    public GoldTRYPriceSnapshot? GetLatestSelling()
+    {
+        lock (_lockSelling)
+        {
+            return _latestSelling;
+        }
+    }
+    public GoldTRYPriceSnapshot? GetLatestBuying()
+    {
+        lock (_lockBuying)
+        {
+            return _latestBuying;
         }
     }
 }

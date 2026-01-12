@@ -10,13 +10,29 @@ public sealed class TruncgilGoldClient
     private readonly HttpClient _httpClient;
     private const string Endpoint = "https://finans.truncgil.com/v4/today.json";
     private const string CurrencyKey = "GRA";
-    private const string FunctionKey = "Selling";
+    private const string SellKey = "Selling";
+    private const string BuyKey = "Buying";
     public TruncgilGoldClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
     }
-    public async Task<GoldTRYPriceSnapshot> FetchCurrentAsync(
-        CancellationToken cancellationToken)
+    public async Task<GoldTRYPriceSnapshot> FetchSellingAsync(CancellationToken cancellationToken)
+    {
+        var gramGold = await FetchCurrentAsync(cancellationToken);
+
+        var price = gramGold.GetProperty(SellKey).GetDecimal();
+
+        return new GoldTRYPriceSnapshot(price, DateTimeOffset.UtcNow, "Truncgil");
+    }
+    public async Task<GoldTRYPriceSnapshot> FetchBuyingAsync(CancellationToken cancellationToken)
+    {
+        var gramGold = await FetchCurrentAsync(cancellationToken);
+
+        var price = gramGold.GetProperty(BuyKey).GetDecimal();
+
+        return new GoldTRYPriceSnapshot(price, DateTimeOffset.UtcNow, "Truncgil");
+    }
+    public async Task<JsonElement> FetchCurrentAsync(CancellationToken cancellationToken)
     {
         using var response = await _httpClient.GetAsync(Endpoint, cancellationToken);
 
@@ -29,8 +45,6 @@ public sealed class TruncgilGoldClient
         if (!root.TryGetProperty(CurrencyKey, out var gramGold))
             throw new ExternalGoldApiException("Gold price field not found");
 
-        var price = gramGold.GetProperty(FunctionKey).GetDecimal();
-
-        return new GoldTRYPriceSnapshot(price, DateTimeOffset.UtcNow, "Truncgil");
+        return gramGold;
     }
 }

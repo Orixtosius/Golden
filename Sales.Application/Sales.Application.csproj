@@ -12,7 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BuildingBlock.Infrastructure\BuildingBlock.Infrastructure.csproj" />
+	  <ProjectReference Include="..\BuildingBlock.Infrastructure\BuildingBlock.Infrastructure.csproj" />
+	  <ProjectReference Include="..\BuildingBlock.Application\BuildingBlock.Application.csproj" />
     <ProjectReference Include="..\Sales.Domain\Sales.Domain.csproj" />
   </ItemGroup>
 

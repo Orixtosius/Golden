@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Sales.Application;
-using Sales.Application.Exceptions;
+﻿using BuildingBlock.Application;
+using Microsoft.AspNetCore.Mvc;
+using Sales.Application.Buying;
 using Sales.Application.Pricing;
+using Sales.Application.Selling;
 
 namespace Sales.API.Contoller;
 
@@ -10,26 +11,22 @@ namespace Sales.API.Contoller;
 public class GoldController : ControllerBase
 {
     private readonly IGoldPriceProvider _priceProvider;
-    private readonly SellGoldCommandHandler _handler;
-    public GoldController(IGoldPriceProvider priceProvider, SellGoldCommandHandler handler)
+    private readonly ICommandHandler<SellGoldCommand, Guid> _sellHandler;
+    private readonly ICommandHandler<BuyGoldCommand, Guid> _buyHandler;
+    public GoldController(IGoldPriceProvider priceProvider,
+        ICommandHandler<SellGoldCommand, Guid> handler,
+        ICommandHandler<BuyGoldCommand, Guid> buyHandler)
     {
         _priceProvider = priceProvider;
-        _handler = handler;
+        _sellHandler = handler;
+        _buyHandler = buyHandler;
 
     }
 
-    [HttpGet("price")]
+    [HttpGet("prices")]
     public IActionResult GetCurrentGoldPrice()
     {
-        try
-        {
-            var price = _priceProvider.GetLatestTRYPrice();
-            return Ok(price);
-        }
-        catch (GoldPriceUnavailableException)
-        {
-            return StatusCode(503, "GoldPriceUnavailable");
-        }
+        return Ok(_priceProvider.GetLatestBuyPrice());
     }
 
     [HttpPost("sales")]
@@ -37,8 +34,18 @@ public class GoldController : ControllerBase
         [FromBody] SellGoldCommand command,
         CancellationToken cancellationToken)
     {
-        var id = await _handler.Handle(command, cancellationToken);
+        var id = await _sellHandler.Handle(command, cancellationToken);
 
         return Created($"/sales/{id}", id);
+    }
+
+    [HttpPost("purchases")]
+    public async Task<IActionResult> BuyGold(
+    [FromBody] BuyGoldCommand command,
+    CancellationToken cancellationToken)
+    {
+        var id = await _buyHandler.Handle(command, cancellationToken);
+
+        return Created($"/purchases/{id}", id);
     }
 }

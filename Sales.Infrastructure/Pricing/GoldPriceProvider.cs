@@ -18,9 +18,19 @@ public class CachedGoldPriceProvider : IGoldPriceProvider
         _options = options.Value;
     }
 
-    public async Task<GoldTRYPriceSnapshot> GetLatestTRYPrice(CancellationToken cancellationToken = default)
+    public async Task<GoldTRYPriceSnapshot> GetLatestSellPrice(CancellationToken cancellationToken = default)
     {
-        var snapshot = _cache.GetLatest() ?? throw new GoldPriceUnavailableException();
+        var snapshot = _cache.GetLatestSelling() ?? throw new GoldPriceUnavailableException();
+        if (DateTimeOffset.UtcNow - snapshot.RetrievedAt >
+            TimeSpan.FromSeconds(_options.StaleAfterSeconds))
+            throw new GoldPriceUnavailableException();
+
+        return snapshot;
+    }
+
+    public async Task<GoldTRYPriceSnapshot> GetLatestBuyPrice(CancellationToken cancellationToken = default)
+    {
+        var snapshot = _cache.GetLatestBuying() ?? throw new GoldPriceUnavailableException();
         if (DateTimeOffset.UtcNow - snapshot.RetrievedAt >
             TimeSpan.FromSeconds(_options.StaleAfterSeconds))
             throw new GoldPriceUnavailableException();

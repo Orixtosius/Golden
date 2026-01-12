@@ -1,11 +1,12 @@
-﻿using BuildingBlock.Infrastructure;
+﻿using BuildingBlock.Application;
+using BuildingBlock.Infrastructure;
 using Sales.Application.Exceptions;
 using Sales.Application.Pricing;
 using Sales.Domain;
 
-namespace Sales.Application;
+namespace Sales.Application.Selling;
 
-public class SellGoldCommandHandler
+public class SellGoldCommandHandler : ICommandHandler<SellGoldCommand, Guid>
 {
     private readonly IGoldSaleRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
@@ -24,7 +25,7 @@ public class SellGoldCommandHandler
         GoldTRYPriceSnapshot snapshot;
         try
         {
-            var providerResponse = _priceProvider.GetLatestTRYPrice();
+            var providerResponse = _priceProvider.GetLatestSellPrice();
             snapshot = providerResponse.Result;
         }
         catch (GoldPriceUnavailableException)

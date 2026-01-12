@@ -31,19 +31,28 @@ public sealed class GoldPriceBackgroundService : BackgroundService
         {
             try
             {
-                var snapshot = await _client.FetchCurrentAsync(stoppingToken);
-                _cache.Update(snapshot);
-
-                _logger.LogInformation(
-                    "Gold price updated: {Price} TRY/g",
-                    snapshot.GoldPrice);
+                await RefreshPricesAsync(stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                // normal shutdown
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to refresh gold price");
+                _logger.LogWarning(ex, "Failed to refresh gold prices.");
             }
 
             await Task.Delay(delay, stoppingToken);
         }
+    }
+    private async Task RefreshPricesAsync(CancellationToken ct)
+    {
+        var buyingTask = _client.FetchBuyingAsync(ct);
+        var sellingTask = _client.FetchSellingAsync(ct);
+
+        await Task.WhenAll(buyingTask, sellingTask);
+
+        _cache.UpdateBuying(buyingTask.Result);
+        _cache.UpdateSelling(sellingTask.Result);
     }
 }

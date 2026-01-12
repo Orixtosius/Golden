@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.3.11312.210 d18.3
+VisualStudioVersion = 18.3.11312.210
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BuildingBlock.Infrastructure", "BuildingBlock.Infrastructure\BuildingBlock.Infrastructure.csproj", "{8482D5CA-92EC-49FC-BB61-6D6F36FA11EC}"
 EndProject
@@ -16,6 +16,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sales.Infrastructure", "Sales.Infrastructure\Sales.Infrastructure.csproj", "{3F54C6D9-9390-4008-87A7-F226D9AC41B5}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Golden.AppHost", "Golden.AppHost\Golden.AppHost.csproj", "{0A39842A-BD7E-4EA2-9B82-99E7FE34EDC1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BuildingBlock.Application", "BuildingBlock.Application\BuildingBlock.Application.csproj", "{C0FADE4B-D913-47B9-88E9-541ED48692F0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -111,6 +113,18 @@ Global
 		{0A39842A-BD7E-4EA2-9B82-99E7FE34EDC1}.Release|x64.Build.0 = Release|Any CPU
 		{0A39842A-BD7E-4EA2-9B82-99E7FE34EDC1}.Release|x86.ActiveCfg = Release|Any CPU
 		{0A39842A-BD7E-4EA2-9B82-99E7FE34EDC1}.Release|x86.Build.0 = Release|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Debug|x64.Build.0 = Debug|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Debug|x86.Build.0 = Debug|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Release|x64.ActiveCfg = Release|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Release|x64.Build.0 = Release|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Release|x86.ActiveCfg = Release|Any CPU
+		{C0FADE4B-D913-47B9-88E9-541ED48692F0}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
